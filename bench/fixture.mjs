@@ -22,6 +22,10 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('content-type', 'application/json');
     res.end(JSON.stringify({...stats, objects: objects.size})); return;
   }
+  if (url.pathname === '/source.png') {
+    res.setHeader('content-type','image/png');
+    res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAIAAABdtOgoAAAAjUlEQVR4nO3RQQ0AIAzAwMlBGBIRiIw9ekkFNLk592mxWT+IBwBAOwAA2gEA0A4AgHYAALQDAKAdAADtAABoBwBAOwAA2gEA0A4AgHYAALQDAKAdAADtAABoBwBAOwAA2gEA0A4AgHYAALQDAKAdAADtAABoBwBAOwAA2gEA0A4AgHYAALQDAKAdAADtPrDRAlmLBpnKAAAAAElFTkSuQmCC','base64')); return;
+  }
   if (url.pathname.startsWith('/unsafe/')) {
     stats.upstream++;
     const size = Number(url.pathname.match(/size:(\d+)/)?.[1] ?? 32768);
@@ -58,4 +62,4 @@ const server = http.createServer(async (req, res) => {
   }
   res.writeHead(405); res.end();
 });
-server.listen(0, '127.0.0.1', () => process.send?.({port: server.address().port}));
+server.listen(Number(process.env.FIXTURE_PORT ?? 0), process.env.FIXTURE_HOST ?? '127.0.0.1', () => process.send?.({port: server.address().port}));

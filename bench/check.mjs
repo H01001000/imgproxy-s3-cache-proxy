@@ -7,7 +7,7 @@ const requestPath='/unsafe/size:32768/plain/http://example.invalid/image.jpg';
 const headers={Accept:'image/jpeg'};
 let passed=0;
 async function check(name, test) {await test(); console.log(`PASS ${name}`); passed++;}
-async function start(env={}) {await stop(proxy); proxy=await launch('rust', f.url, null, env);}
+async function start(env={}) {await stop(proxy); proxy=await launch('rust', f.upstream ?? f.url, null, env);}
 async function image(path=requestPath, options={}) {
   const res=await fetch(proxy.url+path,{headers,...options});
   const body=Buffer.from(await res.arrayBuffer()); return {res,body};

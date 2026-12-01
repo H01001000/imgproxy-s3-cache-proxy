@@ -8,6 +8,7 @@ export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const work = path.join(root, 'bench/work');
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function fixture() {
+  if (process.env.PROXY_TEST_DOCKER_IMAGE) return (await import('./docker.mjs')).dockerFixture();
   const child = fork(path.join(root, 'bench/fixture.mjs'), [], {stdio:['ignore','ignore','inherit','ipc']});
   const port = await new Promise((resolve, reject) => {child.once('message', m=>resolve(m.port)); child.once('error', reject); child.once('exit', code=>reject(new Error(`fixture exited ${code}`)));});
   return {child, url:`http://127.0.0.1:${port}`};
@@ -17,6 +18,7 @@ export async function freePort() {
   const port = server.address().port; await new Promise(r=>server.close(r)); return port;
 }
 export async function launch(kind, upstream, entry, overrides={}) {
+  if (kind === 'rust' && process.env.PROXY_TEST_DOCKER_IMAGE) return (await import('./docker.mjs')).dockerProxy(upstream, overrides);
   await mkdir(work, {recursive:true});
   const port = await freePort();
   const env = {...process.env, PORT:String(port), LISTEN_ADDRESS:`127.0.0.1:${port}`,
@@ -39,6 +41,7 @@ export async function launch(kind, upstream, entry, overrides={}) {
   child.kill(); throw new Error(`${kind} did not become healthy`);
 }
 export async function stop(proc) {
+  if (proc?.cleanup) { await proc.cleanup(); return; }
   if (!proc?.child || proc.child.exitCode !== null) return;
   await new Promise(resolve=>{proc.child.once('exit',resolve); proc.child.kill();});
   proc.log?.end();
