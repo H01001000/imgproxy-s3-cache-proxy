@@ -1,7 +1,10 @@
 [package]
 name = "imgproxy-proxy"
 version = "0.1.0"
-edition.workspace = true
+edition = "2024"
+rust-version = "1.95"
+license = "AGPL-3.0-only"
+description = "Streaming HTTP cache for imgproxy backed by S3-compatible storage"
 
 [dependencies]
 axum = "0.8"
@@ -34,3 +37,6 @@ futures-util = "0.3.32"
 hyper = "1.9.0"
 bytes = "1.11.1"
 tokio-stream = "0.1.18"
+
+[profile.release]
+strip = true
