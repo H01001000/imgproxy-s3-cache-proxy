@@ -1,5 +1,5 @@
 use dotenv::dotenv;
-use imgproxy_proxy::{
+use imgproxy_s3_cache_proxy::{
     app::build_app, config::AppConfig, observability::Telemetry, state::AppState,
 };
 use std::time::Duration;
@@ -15,7 +15,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let config = AppConfig::from_env()?;
     let listener = tokio::net::TcpListener::bind(config.listen_address).await?;
-    tracing::info!(address=%listener.local_addr()?,"imgproxy-proxy listening");
+    tracing::info!(address=%listener.local_addr()?,"imgproxy-s3-cache-proxy listening");
     let state = AppState::new(config);
     let uploads = state.uploads.clone();
     let cancel = state.stop_uploads.clone();

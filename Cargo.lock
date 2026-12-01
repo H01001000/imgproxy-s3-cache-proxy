@@ -1522,7 +1522,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "imgproxy-proxy"
+name = "imgproxy-s3-cache-proxy"
 version = "0.1.0"
 dependencies = [
  "async-stream",

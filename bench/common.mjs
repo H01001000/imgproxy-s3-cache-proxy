@@ -26,7 +26,7 @@ export async function launch(kind, upstream, entry, overrides={}) {
     S3_SECRET_ACCESS_KEY:'fixture-not-a-secret', S3_ENDPOINT_URL:upstream,
     S3_BUCKET_NAME:'cache', AWS_EC2_METADATA_DISABLED:'true', AWS_MAX_ATTEMPTS:'1',
     RUST_LOG:'info', OTEL_SDK_DISABLED:'true', TOKIO_WORKER_THREADS:'1', NO_PROXY:'127.0.0.1,localhost', ...overrides};
-  const command = kind === 'node' ? process.execPath : (process.env.RUST_PROXY_BIN ?? path.join(root,'target/release',process.platform==='win32'?'imgproxy-proxy.exe':'imgproxy-proxy'));
+  const command = kind === 'node' ? process.execPath : (process.env.RUST_PROXY_BIN ?? path.join(root,'target/release',process.platform==='win32'?'imgproxy-s3-cache-proxy.exe':'imgproxy-s3-cache-proxy'));
   const args = kind === 'node' ? [entry] : [];
   const log = createWriteStream(path.join(work, `${kind}-${port}.log`));
   const child = spawn(command,args,{cwd:work,env,stdio:['ignore','pipe','pipe'],windowsHide:true});

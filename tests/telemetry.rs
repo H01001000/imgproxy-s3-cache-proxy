@@ -189,7 +189,7 @@ impl Service {
         let dir = tempfile::tempdir().unwrap();
         let log = File::create(dir.path().join("stdout")).unwrap();
         let err = File::create(dir.path().join("stderr")).unwrap();
-        let mut command = Command::new(env!("CARGO_BIN_EXE_imgproxy-proxy"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_imgproxy-s3-cache-proxy"));
         for (key, _) in std::env::vars() {
             if key.starts_with("OTEL_") {
                 command.env_remove(key);
@@ -478,7 +478,11 @@ async fn opt_in_disablement_and_unavailable_collector_preserve_service() {
         let service = Service::start(&fixture, &env).await;
         image(&service).await;
         tokio::time::sleep(Duration::from_millis(300)).await;
-        assert!(service.output().contains("imgproxy-proxy listening"));
+        assert!(
+            service
+                .output()
+                .contains("imgproxy-s3-cache-proxy listening")
+        );
         let d = capture.0.lock().unwrap();
         assert!(d.traces.is_empty() && d.metrics.is_empty() && d.logs.is_empty());
         drop(d);

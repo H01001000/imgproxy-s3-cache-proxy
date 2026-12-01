@@ -59,7 +59,7 @@ impl Default for Metrics {
 }
 impl Metrics {
     pub fn new() -> Self {
-        let meter = global::meter("imgproxy-proxy");
+        let meter = global::meter("imgproxy-s3-cache-proxy");
         Self {
             requests: meter
                 .u64_counter("image.proxy.requests")

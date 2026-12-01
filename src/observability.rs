@@ -40,7 +40,7 @@ impl Telemetry {
         let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
         let resource = Resource::builder()
             .with_attributes([
-                KeyValue::new("service.name", "imgproxy-proxy"),
+                KeyValue::new("service.name", "imgproxy-s3-cache-proxy"),
                 KeyValue::new(
                     "service.version",
                     env::var("SERVICE_VERSION")
@@ -110,15 +110,15 @@ impl Telemetry {
         let subscriber = tracing_subscriber::registry()
             .with(
                 tracing_opentelemetry::layer()
-                    .with_tracer(telemetry.traces.tracer("imgproxy-proxy"))
+                    .with_tracer(telemetry.traces.tracer("imgproxy-s3-cache-proxy"))
                     .with_filter(filter_fn(|meta| {
-                        meta.target().starts_with("imgproxy_proxy")
+                        meta.target().starts_with("imgproxy_s3_cache_proxy")
                     })),
             )
             .with(
                 logging::CorrelatedLogs::new(&telemetry.logs)
                     .with_filter(filter_fn(|meta| {
-                        meta.target().starts_with("imgproxy_proxy")
+                        meta.target().starts_with("imgproxy_s3_cache_proxy")
                     }))
                     .with_filter(filter.clone()),
             )

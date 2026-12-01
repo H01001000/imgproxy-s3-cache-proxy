@@ -21,15 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t imgproxy-proxy:ci .
+      - run: docker build -t imgproxy-s3-cache-proxy:ci .
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Container regression checks
         run: node bench/check.mjs
         env:
-          PROXY_TEST_DOCKER_IMAGE: imgproxy-proxy:ci
+          PROXY_TEST_DOCKER_IMAGE: imgproxy-s3-cache-proxy:ci
       - name: Real imgproxy and Garage end-to-end checks
         run: node bench/real-e2e.mjs
         env:
-          PROXY_TEST_DOCKER_IMAGE: imgproxy-proxy:ci
+          PROXY_TEST_DOCKER_IMAGE: imgproxy-s3-cache-proxy:ci
