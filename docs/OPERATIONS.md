@@ -35,7 +35,7 @@ name. `IMGPROXY_URL=http://imgproxy:8080` only works when `imgproxy` actually ex
 and is reachable on that network. On Docker Desktop, host services can use
 `host.docker.internal`; container localhost refers to the container itself.
 
-The image has a Debian slim runtime, CA certificates and OpenSSL runtime support.
+The image has a Debian slim runtime, CA certificates, OpenSSL runtime support and curl for orchestrator HTTP health probes.
 Its entrypoint is `imgproxy-s3-cache-proxy`; it runs as `65532:65532` and listens on
 `0.0.0.0:3000` by default. It needs no writable image-cache directory or volume.
 The application supports a read-only root filesystem. Do not change the container

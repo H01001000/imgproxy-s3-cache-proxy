@@ -56,3 +56,7 @@ Changes since extraction. Historical entries retain the names used at the time.
 - Rename the package, executable, Docker command and default telemetry identity to imgproxy-s3-cache-proxy.
 - Document architecture, configuration, HTTP/cache behavior, operations, troubleshooting, development and verification.
 - Preserve metric names, cache keys, source attribution and historical measurement identities.
+
+## Orchestrator health-probe compatibility
+- Include curl in the unprivileged runtime image so Coolify HTTP health checks can run inside the container.
+- Verify the in-container curl probe in the real imgproxy/Garage E2E flow.

@@ -66,6 +66,7 @@ api_bind_addr = "0.0.0.0:3900"
  for(const [key,value]of Object.entries(env))proxyArgs.push('-e',`${key}=${value}`);
  run(proxy,[...proxyArgs,image]);const url=`http://127.0.0.1:${proxyPort}`;
  await healthy(url+'/healthz');check('container health endpoint');
+ docker(['exec',proxy,'curl','--fail','--silent','http://127.0.0.1:3000/healthz']);check('in-container HTTP health probe works with curl');
  const inspect=JSON.parse(docker(['inspect',proxy]))[0];
  assert.equal(inspect.Config.User,'65532:65532');assert.equal(inspect.HostConfig.ReadonlyRootfs,true);
  assert.equal(inspect.Mounts.length,0);check('unprivileged UID/GID with read-only root and no mounts');
