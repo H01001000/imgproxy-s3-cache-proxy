@@ -111,5 +111,5 @@ finally{
  }
  if(networkCreated)try{docker(['network','rm',network]);}catch{}
  try{await unlink(config);}catch{}
- report.cleanedUp=true;await writeFile(path.join(root,'bench/docker-e2e-results.json'),JSON.stringify(report,null,2)+'\n');
+ report.cleanedUp=true;await writeFile(path.join(root,'bench',process.env.DOCKER_E2E_REPORT ?? 'docker-e2e-results.json'),JSON.stringify(report,null,2)+'\n');
 }
