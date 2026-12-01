@@ -14,9 +14,7 @@ pub enum AppError {
 
 impl IntoResponse for AppError {
     fn into_response(self) -> axum::response::Response {
-        let status: StatusCode = match self {
-            AppError::UpstreamError(code) => code,
-        };
+        let AppError::UpstreamError(status) = self;
 
         (
             status,

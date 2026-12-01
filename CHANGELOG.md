@@ -31,3 +31,7 @@
 - Freeze the completed buffer without copying, then use a known-length retryable S3 body.
 - No disk spool, object-size cutoff, or configured concurrency limit, as requested.
 - RAM use grows with concurrent misses and pending uploads; process OOM remains possible.
+
+## Defensive metadata handling and Rust cleanup
+- Let the HTTP response builder report invalid cached Content-Type instead of panicking.
+- Remove redundant conversions/clones and simplify typed error destructuring.

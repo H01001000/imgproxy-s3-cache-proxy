@@ -1,7 +1,7 @@
 use crate::{error::AppError, state::AppState};
 use axum::body::Body;
 use axum::extract::{OriginalUri, State};
-use axum::http::header::{HeaderMap, HeaderValue};
+use axum::http::header::HeaderMap;
 use axum::response::Response;
 use http::StatusCode;
 use reqwest::Client;
@@ -35,7 +35,7 @@ pub async fn unsafe_image(
         .and_then(|h| h.to_str().ok())
         .unwrap_or("");
 
-    let request_hash = get_request_hash(&path, &accept_header);
+    let request_hash = get_request_hash(&path, accept_header);
 
     let s3_result = state
         .config
@@ -57,10 +57,7 @@ pub async fn unsafe_image(
 
             let mut response_builder = image_response(StatusCode::OK);
             if let Some(content_type) = s3_result.content_type {
-                response_builder.headers_mut().unwrap().insert(
-                    "Content-Type",
-                    HeaderValue::from_str(&String::from(content_type)).unwrap(),
-                );
+                response_builder = response_builder.header("Content-Type", content_type);
             }
             let response = response_builder
                 .body(Body::from_stream(tokio_util::io::ReaderStream::new(
@@ -126,7 +123,7 @@ pub async fn unsafe_image(
             AppError::UpstreamError(e.status().unwrap_or(StatusCode::INTERNAL_SERVER_ERROR))
         })?;
     let headers = resp.headers().clone();
-    let content_type = headers.get("Content-Type").clone();
+    let content_type = headers.get("Content-Type");
     let s3_content_type = content_type
         .and_then(|h| h.to_str().ok())
         .map(str::to_owned);
