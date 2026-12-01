@@ -1,7 +1,6 @@
 use std::{env, net::SocketAddr};
 
-use aws_config::Region;
-use aws_sdk_s3::config::{Credentials, RequestChecksumCalculation};
+use aws_sdk_s3::config::{Credentials, Region, RequestChecksumCalculation};
 use thiserror::Error;
 
 #[derive(Clone, Debug)]

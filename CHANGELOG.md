@@ -35,3 +35,8 @@
 ## Defensive metadata handling and Rust cleanup
 - Let the HTTP response builder report invalid cached Content-Type instead of panicking.
 - Remove redundant conversions/clones and simplify typed error destructuring.
+
+## Dependency cleanup
+- Use the S3 SDK's Region type directly; remove unused AWS config/SSO/STS dependencies.
+- Remove unused channel/body dependencies and unused reqwest JSON/form/multipart features.
+- Declare tokio-util's io feature explicitly for streaming cache hits.
