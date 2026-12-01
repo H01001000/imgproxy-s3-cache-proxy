@@ -23,3 +23,11 @@
 ## Isolate cache writer failures
 - Stop feeding a failed S3 upload without stopping the response producer.
 - A failed optional cache branch no longer truncates the image delivered to the client.
+
+## Incomplete-body integrity and unrestricted RAM-only caching
+- Replace the live S3 upload channel with a RAM-only BytesMut cache copy.
+- Propagate upstream read errors and reject a mismatched Content-Length.
+- Upload only after successful end-of-stream; aborted requests drop incomplete bytes.
+- Freeze the completed buffer without copying, then use a known-length retryable S3 body.
+- No disk spool, object-size cutoff, or configured concurrency limit, as requested.
+- RAM use grows with concurrent misses and pending uploads; process OOM remains possible.

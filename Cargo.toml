@@ -38,5 +38,8 @@ hyper = "1.9.0"
 bytes = "1.11.1"
 tokio-stream = "0.1.18"
 
+
+async-stream = "0.3.6"
+
 [profile.release]
 strip = true

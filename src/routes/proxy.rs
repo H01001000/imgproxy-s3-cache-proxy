@@ -1,17 +1,12 @@
 use crate::{error::AppError, state::AppState};
-use aws_sdk_s3::primitives::ByteStream;
 use axum::body::Body;
 use axum::extract::{OriginalUri, State};
 use axum::http::header::{HeaderMap, HeaderValue};
 use axum::response::Response;
-use futures_util::{StreamExt, TryStreamExt};
 use http::StatusCode;
-use hyper::body::Frame;
 use reqwest::Client;
 use sha2::{Digest, Sha256};
 use std::sync::LazyLock;
-use tokio::sync::mpsc;
-use tokio_stream::wrappers::ReceiverStream;
 
 static CLIENT: LazyLock<Client> = LazyLock::new(|| {
     Client::builder()
@@ -136,72 +131,16 @@ pub async fn unsafe_image(
         .and_then(|h| h.to_str().ok())
         .map(str::to_owned);
     let status = resp.status();
-    let (s3_upload_tx, s3_upload_rx) = mpsc::channel::<Result<bytes::Bytes, reqwest::Error>>(64);
-    let (response_tx, response_rx) = mpsc::channel::<Result<bytes::Bytes, reqwest::Error>>(64);
-    let mut resp_body = resp.bytes_stream();
-
-    tokio::spawn(async move {
-        let mut cache_writer_open = true;
-        while let Some(item) = resp_body.next().await {
-            match item {
-                Ok(chunk) => {
-                    let chunk2 = chunk.clone();
-
-                    if cache_writer_open && s3_upload_tx.send(Ok(chunk)).await.is_err() {
-                        // Cache failure must not terminate the client stream.
-                        cache_writer_open = false;
-                    }
-
-                    if response_tx.send(Ok(chunk2)).await.is_err() {
-                        break;
-                    }
-                }
-                Err(err) => {
-                    tracing::error!(
-                        error = ?err,
-                        "Error while reading response body"
-                    );
-                    break;
-                }
-            }
-        }
-    });
-
-    let request_hash_for_upload = request_hash.clone();
-    let path_for_upload = path.clone();
-    tokio::spawn(async move {
-        let put_body = ByteStream::from_body_1_x(http_body_util::StreamBody::new(
-            ReceiverStream::new(s3_upload_rx).map_ok(Frame::data),
-        ));
-
-        let s3_upload_result = state
-            .config
-            .s3_config
-            .client
-            .put_object()
-            .bucket(state.config.s3_config.bucket_name.clone())
-            .key(request_hash_for_upload.clone())
-            .body(put_body)
-            .set_content_type(s3_content_type)
-            .send()
-            .await;
-
-        match s3_upload_result {
-            Ok(_) => tracing::info!(
-                path = %path_for_upload,
-                request_hash = %request_hash_for_upload,
-                "Cached image"
-            ),
-            Err(e) => {
-                tracing::error!(
-                    error = ?e,
-                    path = %path_for_upload,
-                    request_hash = %request_hash_for_upload,
-                    "Failed to cache image"
-                )
-            }
-        }
-    });
+    let body = crate::cache::cache_stream(
+        resp.bytes_stream(),
+        headers
+            .get("Content-Length")
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.parse().ok()),
+        state.config.s3_config.clone(),
+        request_hash.clone(),
+        s3_content_type,
+    );
 
     let mut response_builder = image_response(status);
     if let Some(content_type) = content_type {
@@ -212,7 +151,7 @@ pub async fn unsafe_image(
     }
 
     let response = response_builder
-        .body(Body::from_stream(ReceiverStream::new(response_rx)))
+        .body(Body::from_stream(body))
         .map_err(|e| {
             tracing::error!(
                 error = ?e,
@@ -236,6 +175,18 @@ fn image_response(status: StatusCode) -> http::response::Builder {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cache_key_matches_node_path_and_raw_accept() {
+        assert_eq!(
+            get_request_hash("/unsafe/example", "image/jpeg"),
+            "d75f37f9bd2d2fea339998dec643f2e2f42839b11b14135d4986e0ac814f32fe"
+        );
+        assert_ne!(
+            get_request_hash("/unsafe/example", "image/jpeg"),
+            get_request_hash("/unsafe/example", "image/avif")
+        );
+    }
+
     #[test]
     fn image_headers_cover_hits_and_misses() {
         let response = image_response(StatusCode::OK).body(Body::empty()).unwrap();
