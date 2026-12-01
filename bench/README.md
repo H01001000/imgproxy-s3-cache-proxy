@@ -1,4 +1,7 @@
-# Node versus Rust benchmark
+# Verification and benchmarks
+
+Tools for imgproxy S3 Cache Proxy. See [development](../CONTRIBUTING.md) for the
+full test matrix and [the project overview](../README.md) for runtime setup.
 
 ## Scope
 
@@ -36,6 +39,10 @@ The Node source checkout must have installed dependencies. BENCH_SECONDS,
 BENCH_REPETITIONS and BENCH_CONCURRENCY override defaults. RUST_PROXY_BIN overrides
 the native executable. Raw records and source hashes are in results.json.
 
+Native fixture/benchmark launches set OTEL_SDK_DISABLED=true so an inherited
+Collector setting or a local .env cannot ship test telemetry. The dedicated Cargo
+OTLP integration tests explicitly exercise exporters in isolated subprocesses.
+
 The fixtures use generated dummy bytes and local dummy credentials. They neither
 contact a real imgproxy/storage endpoint nor measure actual encoding performance.
 
@@ -54,3 +61,15 @@ Only the proxy port is published, bound to localhost. Garage's test data is tmpf
 Containers/networks and the temporary RPC config are removed afterward. Images and
 build cache remain local. Results and exact image identities are saved in
 docker-e2e-results.json; detailed test logs remain ignored in bench/work.
+
+
+## Report snapshots
+
+- [RESULTS.md](RESULTS.md) and results.json: pre-OTel Node/Rust performance comparison.
+- [DOCKER-E2E.md](DOCKER-E2E.md) and docker-e2e-results.json: initial real-container verification.
+- [OTEL-VALIDATION.md](OTEL-VALIDATION.md) and otel-docker-e2e-results.json: OTel implementation verification.
+- [RENAME-VALIDATION.md](RENAME-VALIDATION.md) and rename-docker-e2e-results.json: renamed executable/container verification.
+
+Reports preserve their measured revisions, old package/image names and exact
+identities. They are not automatically updated by a rename. Set DOCKER_E2E_REPORT
+to a distinct filename when retaining an earlier runtime evidence snapshot.

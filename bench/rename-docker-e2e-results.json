@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01T10:59:42.874Z",
+  "checks": [
+    "container health endpoint",
+    "unprivileged UID/GID with read-only root and no mounts",
+    "real imgproxy transforms 128x64 source PNG to 32x16 PNG",
+    "same URL negotiates distinct format variants from Accept",
+    "complete images uploaded through authenticated Garage S3 API",
+    "all three images served byte-for-byte from Garage while imgproxy is stopped"
+  ],
+  "images": {
+    "proxy": {
+      "tag": "imgproxy-s3-cache-proxy:local",
+      "id": "sha256:036188fad113ff458a3923e2bb51af4a261d71aa114e70fa7be7ea03c1ce93f9",
+      "repoDigests": [
+        "imgproxy-s3-cache-proxy@sha256:036188fad113ff458a3923e2bb51af4a261d71aa114e70fa7be7ea03c1ce93f9"
+      ],
+      "size": 155273877
+    },
+    "source": {
+      "tag": "node:24-bookworm-slim",
+      "id": "sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f",
+      "repoDigests": [
+        "node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f"
+      ],
+      "size": 330763516
+    },
+    "storage": {
+      "tag": "dxflrs/garage:v2.1.0",
+      "id": "sha256:4c9b34c113e61358466e83fd6e7d66e6d18657ede14b776eb78a93ee8da7cf6a",
+      "repoDigests": [
+        "dxflrs/garage@sha256:4c9b34c113e61358466e83fd6e7d66e6d18657ede14b776eb78a93ee8da7cf6a"
+      ],
+      "size": 38990800
+    },
+    "engine": {
+      "tag": "darthsim/imgproxy:latest",
+      "id": "sha256:bb92abeee384405772c5b07b0b74284630501b4a94b30c6d3d553987f7eb7c6c",
+      "repoDigests": [
+        "darthsim/imgproxy@sha256:bb92abeee384405772c5b07b0b74284630501b4a94b30c6d3d553987f7eb7c6c"
+      ],
+      "size": 335988659
+    }
+  },
+  "containers": {
+    "proxy": {
+      "user": "65532:65532",
+      "readOnlyRoot": true,
+      "mounts": 0
+    }
+  },
+  "outcome": "passed",
+  "imageDimensions": {
+    "source": [
+      128,
+      64
+    ],
+    "result": [
+      32,
+      16
+    ]
+  },
+  "formatVariants": [
+    "image/png",
+    "image/webp"
+  ],
+  "cleanedUp": true
+}

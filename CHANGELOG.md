@@ -1,4 +1,6 @@
-# Extraction fixes
+# Changelog
+
+Changes since extraction. Historical entries retain the names used at the time.
 
 ## Standalone packaging
 - Replace inherited Cargo edition with explicit package metadata and pin Rust 1.95.0.
@@ -49,3 +51,8 @@
 - Propagate W3C trace context/baggage to imgproxy; keep metric dimensions bounded.
 - Preserve RAM-only unrestricted caching; join/cancel uploads before bounded provider flushing.
 - Add typed HTTP/gRPC receiver tests, streaming/cancellation checks and Unix SIGTERM coverage.
+
+## Project rename and documentation
+- Rename the package, executable, Docker command and default telemetry identity to imgproxy-s3-cache-proxy.
+- Document architecture, configuration, HTTP/cache behavior, operations, troubleshooting, development and verification.
+- Preserve metric names, cache keys, source attribution and historical measurement identities.

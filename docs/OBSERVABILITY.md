@@ -32,7 +32,7 @@ durable audit log.
 Typical opt-in configuration:
 
 ```sh
-OTEL_SERVICE_NAME=imgproxy-proxy
+OTEL_SERVICE_NAME=imgproxy-s3-cache-proxy
 OTEL_RESOURCE_ATTRIBUTES=service.version=release-id,deployment.environment.name=production,node.id=my-node
 OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
@@ -43,7 +43,7 @@ Prometheus /metrics endpoint: metrics are pushed through OTLP.
 
 ## Identity
 
-All three providers use one resource: service.name (imgproxy-proxy), service.version
+All three providers use one resource: service.name (imgproxy-s3-cache-proxy), service.version
 (SERVICE_VERSION or the Cargo package version), a fresh service.instance.id per
 process, deployment.environment.name (development), and standard SDK metadata.
 OTEL_RESOURCE_ATTRIBUTES overrides defaults; OTEL_SERVICE_NAME takes priority for
