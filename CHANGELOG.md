@@ -40,3 +40,12 @@
 - Use the S3 SDK's Region type directly; remove unused AWS config/SSO/STS dependencies.
 - Remove unused channel/body dependencies and unused reqwest JSON/form/multipart features.
 - Declare tokio-util's io feature explicitly for streaming cache hits.
+
+## Native OpenTelemetry
+- Add native OTel metrics, traces and correlated stdout/OTLP logs using the Fabric signal contract.
+- Keep export opt-in; support HTTP/protobuf, gRPC, per-signal overrides and SDK disablement.
+- Use one generic service resource and standard OTEL_* identity overrides.
+- Instrument cache results, upstream/body lifetimes, uploads, request duration, active work and bytes.
+- Propagate W3C trace context/baggage to imgproxy; keep metric dimensions bounded.
+- Preserve RAM-only unrestricted caching; join/cancel uploads before bounded provider flushing.
+- Add typed HTTP/gRPC receiver tests, streaming/cancellation checks and Unix SIGTERM coverage.

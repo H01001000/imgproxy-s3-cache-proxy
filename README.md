@@ -69,6 +69,13 @@ Cache hits stream directly from S3 without buffering the full object. Concurrent
 misses for the same key are not coalesced. There is no eviction policy or object
 expiry in this proxy; configure bucket lifecycle externally if needed.
 
+## Observability
+
+Native OpenTelemetry metrics, traces, and correlated logs are available. Stdout
+logging stays enabled; OTLP export is opt-in through a Collector endpoint.
+See [the observability contract](docs/OBSERVABILITY.md) for instruments, identity,
+configuration, propagation, and shutdown behavior.
+
 ## Verify and benchmark
 
 ```sh

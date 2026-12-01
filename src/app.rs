@@ -1,12 +1,10 @@
-use axum::{Router, middleware::from_fn};
+use axum::{Router, middleware::from_fn_with_state};
 use http::Method;
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use tower_http::cors::CorsLayer;
 
-use crate::{config::AppConfig, routes, state::AppState};
+use crate::{routes, state::AppState};
 
-pub fn build_app(config: AppConfig) -> Router {
-    let state = AppState::new(config);
-
+pub fn build_app(state: AppState) -> Router {
     Router::<AppState>::new()
         .merge(routes::router())
         .layer(
@@ -20,8 +18,8 @@ pub fn build_app(config: AppConfig) -> Router {
                 ])
                 .allow_origin(tower_http::cors::Any),
         )
-        .layer(TraceLayer::new_for_http())
-        .layer(from_fn(
+        .layer(from_fn_with_state(
+            state.clone(),
             crate::routes::request_context::attach_request_context,
         ))
         .with_state(state)

@@ -7,6 +7,8 @@ use http::StatusCode;
 use reqwest::Client;
 use sha2::{Digest, Sha256};
 use std::sync::LazyLock;
+use tracing::Instrument;
+use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 static CLIENT: LazyLock<Client> = LazyLock::new(|| {
     Client::builder()
@@ -37,6 +39,7 @@ pub async fn unsafe_image(
 
     let request_hash = get_request_hash(&path, accept_header);
 
+    let mut lookup = state.metrics.lookup();
     let s3_result = state
         .config
         .s3_config
@@ -45,12 +48,18 @@ pub async fn unsafe_image(
         .bucket(state.config.s3_config.bucket_name.clone())
         .key(&request_hash)
         .send()
+        .instrument(lookup.span.clone())
         .await;
 
+    lookup.result(match &s3_result {
+        Ok(_) => "hit",
+        Err(e) if e.as_service_error().is_some_and(|e| e.is_no_such_key()) => "miss",
+        Err(_) => "error",
+    });
+    drop(lookup);
     match s3_result {
         Ok(s3_result) => {
             tracing::info!(
-                path = %path,
                 request_hash = %request_hash,
                 "Cache hit for key"
             );
@@ -66,7 +75,6 @@ pub async fn unsafe_image(
                 .map_err(|e| {
                     tracing::error!(
                         error = ?e,
-                        path = %path,
                         request_hash = %request_hash,
                         "Failed to build response from S3 response"
                     );
@@ -77,36 +85,31 @@ pub async fn unsafe_image(
         }
         Err(e) => {
             if e.as_service_error().is_some_and(|e| e.is_no_such_key()) {
-                tracing::info!(
-                    path = %path,
-                    request_hash = %request_hash,
-                    "Cache miss for key"
-                );
+                tracing::info!(request_hash = %request_hash, "Cache miss for key");
             } else {
-                tracing::error!(
-                    error = ?e,
-                    path = %path,
-                    request_hash = %request_hash,
-                    "Failed to get object from S3"
-                );
-                // The cache is optional: a storage outage must not take down images.
-                tracing::warn!(request_hash = %request_hash, "Bypassing unavailable cache");
+                tracing::warn!(error = ?e, request_hash = %request_hash, "Cache read failed; bypassing cache");
             }
         }
     };
 
+    let parent = tracing::Span::current().context();
+    let mut upstream = state.metrics.upstream();
+    let propagation_headers = crate::observability::propagation_headers(&upstream.span.context());
     let resp = CLIENT
         .get(crate::config::upstream_url(
             &state.config.imgproxy_url,
             &path,
         ))
+        .headers(propagation_headers)
         .header("Accept", accept_header)
         .send()
+        .instrument(upstream.span.clone())
         .await
         .map_err(|e| {
+            upstream.result("error");
+            let e = e.without_url();
             tracing::error!(
                 error = ?e,
-                path = %path,
                 request_hash = %request_hash,
                 "Failed to fetch image from imgproxy"
             );
@@ -114,9 +117,10 @@ pub async fn unsafe_image(
         })?
         .error_for_status()
         .map_err(|e| {
+            upstream.result("error");
+            let e = e.without_url();
             tracing::error!(
                 error = ?e,
-                path = %path,
                 request_hash = %request_hash,
                 "Received error status from imgproxy"
             );
@@ -134,9 +138,11 @@ pub async fn unsafe_image(
             .get("Content-Length")
             .and_then(|value| value.to_str().ok())
             .and_then(|value| value.parse().ok()),
-        state.config.s3_config.clone(),
+        state.clone(),
         request_hash.clone(),
         s3_content_type,
+        upstream,
+        parent,
     );
 
     let mut response_builder = image_response(status);
@@ -152,7 +158,6 @@ pub async fn unsafe_image(
         .map_err(|e| {
             tracing::error!(
                 error = ?e,
-                path = %path,
                 request_hash = %request_hash,
                 "Failed to build response from imgproxy response"
             );
