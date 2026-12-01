@@ -38,3 +38,19 @@ the native executable. Raw records and source hashes are in results.json.
 
 The fixtures use generated dummy bytes and local dummy credentials. They neither
 contact a real imgproxy/storage endpoint nor measure actual encoding performance.
+
+## Docker end-to-end checks
+
+Build the Dockerfile, then set PROXY_TEST_DOCKER_IMAGE to the built image tag.
+Run `node bench/check.mjs` for the eight existing regression cases inside the
+container, and `node bench/real-e2e.mjs` for an actual imgproxy + Garage S3 flow.
+No external Node monorepo or npm dependencies are required for these checks.
+
+The real flow uses a generated 128x64 PNG, verifies a 32x16 PNG transformation,
+negotiates PNG/WebP variants at the same URL, waits for authenticated Garage cache
+writes, then stops imgproxy and compares all three cached responses byte for byte.
+The proxy runs as UID/GID 65532 with a read-only root filesystem and no mounts.
+Only the proxy port is published, bound to localhost. Garage's test data is tmpfs.
+Containers/networks and the temporary RPC config are removed afterward. Images and
+build cache remain local. Results and exact image identities are saved in
+docker-e2e-results.json; detailed test logs remain ignored in bench/work.

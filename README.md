@@ -77,6 +77,10 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --release --locked
 cargo build --release --locked
 node bench/check.mjs
+# Container-mode failure cases and real imgproxy + Garage S3 flow:
+# Set PROXY_TEST_DOCKER_IMAGE to your built Docker image, then run:
+# node bench/check.mjs
+# node bench/real-e2e.mjs
 node bench/run.mjs /path/to/node-monorepo
 ```
 

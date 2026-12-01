@@ -4,7 +4,7 @@
 - Replace inherited Cargo edition with explicit package metadata and pin Rust 1.95.0.
 - Build with the committed lockfile; Docker includes the manifest, lockfile and source.
 - Use a glibc runtime with CA certificates/OpenSSL and an unprivileged user.
-- A local Docker build requires a running Docker daemon; it is not available on this host.
+- Initial validation lacked a running Docker daemon. Docker Desktop was subsequently launched; the image build and container E2E passed.
 
 ## Configured generic upstream
 - Use the validated IMGPROXY_URL instead of a hard-coded public domain.
