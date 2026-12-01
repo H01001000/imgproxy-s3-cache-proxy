@@ -5,3 +5,9 @@
 - Build with the committed lockfile; Docker includes the manifest, lockfile and source.
 - Use a glibc runtime with CA certificates/OpenSSL and an unprivileged user.
 - A local Docker build requires a running Docker daemon; it is not available on this host.
+
+## Configured generic upstream
+- Use the validated IMGPROXY_URL instead of a hard-coded public domain.
+- Join paths without an extra slash, preserving encoded source URLs and optional base prefixes.
+- Replace the storage provider's project-specific label with static-env.
+- Add URL validation and path-preservation regression tests.

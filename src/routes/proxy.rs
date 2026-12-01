@@ -103,7 +103,10 @@ pub async fn unsafe_image(
     };
 
     let resp = CLIENT
-        .get(format!("https://img.jh0project.com/{}", path))
+        .get(crate::config::upstream_url(
+            &state.config.imgproxy_url,
+            &path,
+        ))
         .header("Accept", accept_header)
         .send()
         .await
