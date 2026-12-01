@@ -56,14 +56,20 @@ try {
      await reset(f.url);proxy=await launch(kind,f.url,baseline.entry);
      // Warm both runtimes and the connection paths without an unbounded miss cache.
      await load(proxy.url,size,'hit',.5);
-     await waitFor(async()=> (await stats(f.url)).objects>=1,'warm cache');
+     await waitFor(async()=> {
+       const current=await stats(f.url);
+       return current.objects>=1 && current.putsCompleted===current.upstream;
+     },'all warmup cache fills complete');
      if(mode==='miss') await fetch(f.url+'/control/discard-uploads');
      const before=await stats(f.url);const resourcesBefore=metrics(proxy.child.pid);
      const result=await load(proxy.url,size,mode,duration,1000000);
+     const drainStart=performance.now();
+     const expectedPuts=before.putsCompleted+(mode==='miss'?result.requests:0);
+     await waitFor(async()=> (await stats(f.url)).putsCompleted===expectedPuts,'measured cache uploads complete');
+     const cacheDrainMs=performance.now()-drainStart;
+     const last=await stats(f.url);
      const resourcesAfter=metrics(proxy.child.pid);
-     const deadline=Date.now()+3000;let last=await stats(f.url);
-     while(Date.now()<deadline){await new Promise(r=>setTimeout(r,100));const now=await stats(f.url);if(now.puts===last.puts){last=now;break;}last=now;}
-     const row={kind,repetition,size,mode,concurrency,...result,
+     const row={kind,repetition,size,mode,concurrency,...result,cacheDrainMs,
       cpuMs:resourcesAfter&&resourcesBefore?resourcesAfter.cpuMs-resourcesBefore.cpuMs:null,
       processPeakRssMiB:resourcesAfter?resourcesAfter.peakRssBytes/1048576:null,
       fixtureDelta:{gets:last.gets-before.gets,puts:last.puts-before.puts,upstream:last.upstream-before.upstream}};
@@ -86,7 +92,7 @@ try {
    'Node is unchanged source compiled with SWC. Rust is a release build with correctness fixes.',
    'Both processes log to files; Rust uses one Tokio worker. No CPU affinity or resource limits.',
    'Requests validate HTTP status and byte length; integration checks additionally validate bytes.',
-   'Peak RSS includes process startup/warmup. CPU delta covers measured requests plus surrounding metric sampling.',
+   'Peak RSS includes process startup/warmup. CPU delta covers measured requests, upload drain, and surrounding metric sampling.',
    'Fixture and load generator run in separate Node processes on the same host; they can limit throughput.'],results};
  await writeFile(path.join(root,'bench/results.json'),JSON.stringify(report,null,2)+'\n');
 }finally{await stop(proxy);await stop(f);}

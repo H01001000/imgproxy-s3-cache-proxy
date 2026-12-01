@@ -4,7 +4,7 @@ import http from 'node:http';
 // signatures or production S3 performance. Never use production credentials.
 const objects = new Map();
 let discardUploads = false;
-const stats = { gets: 0, puts: 0, upstream: 0 };
+const stats = { gets: 0, puts: 0, putsCompleted: 0, upstream: 0 };
 const payloads = new Map();
 function payload(size) {
   if (!payloads.has(size)) payloads.set(size, Buffer.alloc(size, 0x61));
@@ -53,6 +53,7 @@ const server = http.createServer(async (req, res) => {
     try { for await (const chunk of req) { if (!discardUploads) chunks.push(chunk); } }
     catch { res.destroy(); return; }
     if (!discardUploads) objects.set(url.pathname, {body: Buffer.concat(chunks), type: req.headers['content-type'] ?? 'application/octet-stream'});
+    stats.putsCompleted++;
     res.setHeader('ETag', '"fixture"'); res.end(); return;
   }
   res.writeHead(405); res.end();

@@ -10,7 +10,7 @@ not the languages in isolation. Neither proxy performs image transformations.
 - S3 fixture exercises SDK requests and bodies; it does not verify signatures or
   reproduce Garage, AWS, TLS, network latency, multipart uploads or failure retries.
 - Sizes: 32 KiB, 256 KiB, 2 MiB; cache hits and unique-URL misses.
-- 16 concurrent keepalive clients, 0.5-second warmup, 3-second measured runs.
+- 16 concurrent keepalive clients, 0.5-second warmup, then wait for every warmup miss upload to finish before timing; 3-second measured runs.
 - Three repetitions, alternating implementation order between repetitions.
 - Fixture discards measured miss uploads after draining their request bodies,
   avoiding unbounded fixture storage. Warmed cache objects remain available.
@@ -19,7 +19,7 @@ not the languages in isolation. Neither proxy performs image transformations.
   single event loop. There are no CPU affinity/resource limits.
 - Status and response byte length are validated for every timed request. Separate
   integration tests validate image bytes, variants and failure behavior.
-- Windows peak process RSS includes startup/warmup; CPU delta surrounds the timed run.
+- Windows peak process RSS includes startup/warmup; CPU delta surrounds the timed run and pending-upload drain.
 - All components share the host. Fixture/load generation can limit throughput.
 - Cache-miss latency ends when client delivery completes; Rust caches asynchronously
   afterward. S3 GET/PUT/upstream counts are included to expose the actual work.
