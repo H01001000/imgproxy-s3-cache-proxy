@@ -141,13 +141,15 @@ pub async fn unsafe_image(
     let mut resp_body = resp.bytes_stream();
 
     tokio::spawn(async move {
+        let mut cache_writer_open = true;
         while let Some(item) = resp_body.next().await {
             match item {
                 Ok(chunk) => {
                     let chunk2 = chunk.clone();
 
-                    if s3_upload_tx.send(Ok(chunk)).await.is_err() {
-                        break;
+                    if cache_writer_open && s3_upload_tx.send(Ok(chunk)).await.is_err() {
+                        // Cache failure must not terminate the client stream.
+                        cache_writer_open = false;
                     }
 
                     if response_tx.send(Ok(chunk2)).await.is_err() {

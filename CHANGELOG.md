@@ -19,3 +19,7 @@
 ## HTTP cache metadata parity
 - Set Vary: Accept and one-year immutable Cache-Control on hits and successful fresh images.
 - Keep the existing path + raw Accept key format for storage compatibility.
+
+## Isolate cache writer failures
+- Stop feeding a failed S3 upload without stopping the response producer.
+- A failed optional cache branch no longer truncates the image delivered to the client.
