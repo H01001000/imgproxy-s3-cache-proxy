@@ -11,3 +11,7 @@
 - Join paths without an extra slash, preserving encoded source URLs and optional base prefixes.
 - Replace the storage provider's project-specific label with static-env.
 - Add URL validation and path-preservation regression tests.
+
+## Cache read outage fallback
+- Treat S3 errors other than NoSuchKey as a logged cache bypass.
+- Continue to imgproxy so optional storage cannot make otherwise healthy images fail.

@@ -97,7 +97,8 @@ pub async fn unsafe_image(
                     request_hash = %request_hash,
                     "Failed to get object from S3"
                 );
-                return Err(AppError::UpstreamError(StatusCode::INTERNAL_SERVER_ERROR));
+                // The cache is optional: a storage outage must not take down images.
+                tracing::warn!(request_hash = %request_hash, "Bypassing unavailable cache");
             }
         }
     };
