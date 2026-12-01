@@ -1,4 +1,4 @@
-use axum::{middleware::from_fn, Router};
+use axum::{Router, middleware::from_fn};
 use http::Method;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
