@@ -15,3 +15,7 @@
 ## Cache read outage fallback
 - Treat S3 errors other than NoSuchKey as a logged cache bypass.
 - Continue to imgproxy so optional storage cannot make otherwise healthy images fail.
+
+## HTTP cache metadata parity
+- Set Vary: Accept and one-year immutable Cache-Control on hits and successful fresh images.
+- Keep the existing path + raw Accept key format for storage compatibility.

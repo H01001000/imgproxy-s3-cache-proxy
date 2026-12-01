@@ -60,7 +60,7 @@ pub async fn unsafe_image(
                 "Cache hit for key"
             );
 
-            let mut response_builder = Response::builder();
+            let mut response_builder = image_response(StatusCode::OK);
             if let Some(content_type) = s3_result.content_type {
                 response_builder.headers_mut().unwrap().insert(
                     "Content-Type",
@@ -201,7 +201,7 @@ pub async fn unsafe_image(
         }
     });
 
-    let mut response_builder = Response::builder().status(status);
+    let mut response_builder = image_response(status);
     if let Some(content_type) = content_type {
         response_builder
             .headers_mut()
@@ -222,4 +222,25 @@ pub async fn unsafe_image(
         })?;
 
     Ok(response)
+}
+
+fn image_response(status: StatusCode) -> http::response::Builder {
+    Response::builder()
+        .status(status)
+        .header("Vary", "Accept")
+        .header("Cache-Control", "public, max-age=31536000, immutable")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn image_headers_cover_hits_and_misses() {
+        let response = image_response(StatusCode::OK).body(Body::empty()).unwrap();
+        assert_eq!(response.headers()["vary"], "Accept");
+        assert_eq!(
+            response.headers()["cache-control"],
+            "public, max-age=31536000, immutable"
+        );
+    }
 }
